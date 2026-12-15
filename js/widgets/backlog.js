@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  console.log("[BacklogWidget] build 2026-12-15_01 (EFP) loaded");
+  console.log("[BacklogWidget] build 2026-02-17_01 loaded");
 
   window.PortalWidgets = window.PortalWidgets || {};
 
@@ -17,11 +17,11 @@
 
   function esc(s) {
     return String(s ?? "")
-      .replaceAll("&", "&")
-      .replaceAll("<", "<")
-      .replaceAll(">", ">")
-      .replaceAll('"', """)
-      .replaceAll("'", "'");
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
   }
 
   function normalizeText(raw) {
@@ -267,11 +267,7 @@
     }).join("");
   }
 
-  async function fetchBacklog(limit, force = false) {
-    if (window.PortalApp?.EFP?.getBacklog) {
-      return await window.PortalApp.EFP.getBacklog({ limit, force });
-    }
-
+  async function fetchBacklog(limit) {
     const cfg = getConfig();
     if (!cfg.webAppUrl || !cfg.token) throw new Error("Backlog config missing.");
 
@@ -332,6 +328,7 @@
       const limit = opts?.limit || 50;
       const refreshBtn = document.getElementById("backlogRefreshBtn");
 
+      // Expand/collapse handler (event delegation). Attach once.
       slot.addEventListener("click", (e) => {
         const btn = e.target.closest(".backlogToggle");
         if (!btn) return;
@@ -350,9 +347,10 @@
         refreshBtn.textContent = isBusy ? "Loading…" : "Refresh";
       }
 
-      async function loadAndRender(force = false) {
+      async function loadAndRender() {
         setBusy(true);
 
+        // lightweight placeholders so it feels responsive
         if (slot.childElementCount === 0 || slot.textContent.includes("Loading")) {
           slot.innerHTML = `<div class="backlogMsg">Loading backlog…</div>`;
         }
@@ -361,7 +359,7 @@
         if (legendHost) legendHost.innerHTML = `<div class="blw-legendSub">Loading…</div>`;
 
         try {
-          const res = await fetchBacklog(limit, force);
+          const res = await fetchBacklog(limit);
           if (!res || res.ok !== true) throw new Error(res?.error || "Bad backlog response");
 
           const items = Array.isArray(res.items) ? res.items : [];
@@ -384,10 +382,10 @@
       }
 
       if (refreshBtn) {
-        refreshBtn.addEventListener("click", () => { loadAndRender(true); });
+        refreshBtn.addEventListener("click", () => { loadAndRender(); });
       }
 
-      await loadAndRender(false);
+      await loadAndRender();
     }
   };
 })();

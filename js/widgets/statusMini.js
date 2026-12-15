@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  console.log("[StatusMini] build 2026-12-15_01 (EFP) loaded");
+  console.log("[StatusMini] build 2026-02-19_06 loaded");
 
   window.PortalWidgets = window.PortalWidgets || {};
 
@@ -9,11 +9,11 @@
 
   function esc(s) {
     return String(s ?? "")
-      .replaceAll("&", "&")
-      .replaceAll("<", "<")
-      .replaceAll(">", ">")
-      .replaceAll('"', """)
-      .replaceAll("'", "'");
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
   }
 
   function cfg() {
@@ -100,11 +100,7 @@
     return Number.isFinite(t) ? t : 0;
   }
 
-  async function loadStatus(force = false) {
-    if (window.PortalApp?.EFP?.getStatusItems) {
-      return await window.PortalApp.EFP.getStatusItems({ force });
-    }
-
+  function loadStatus() {
     const c = cfg();
     if (!c.webAppUrl || !c.token) {
       return Promise.reject(new Error("Missing web app URL/token (check js/config.js load order)."));
@@ -125,6 +121,8 @@
   }
 
   function pickProblemDesc(item) {
+    // "What is actually wrong" tends to live here.
+    // (Fallbacks keep the UI from going blank if upstream changes.)
     return String(
       item?.workOrderDescription ||
       item?.notes ||
@@ -203,7 +201,7 @@
 
     wrap.classList.add("is-open");
 
-    const order = ["down", "reduced", "complete"];
+    const order = ["down", "reduced", "complete"]; // fixed stacking order
     let html = "";
 
     for (const cat of order) {
@@ -258,7 +256,7 @@
 
     const refreshBtn = root.querySelector("#sminiRefresh");
     if (refreshBtn) {
-      refreshBtn.addEventListener("click", () => refresh(root, state, true));
+      refreshBtn.addEventListener("click", () => refresh(root, state));
     }
 
     root.addEventListener("click", (e) => {
@@ -274,23 +272,25 @@
     });
   }
 
-  async function refresh(root, state, force = false) {
+  async function refresh(root, state) {
     const list = root.querySelector("#sminiList");
     if (list && anySelected(state)) list.innerHTML = `<div class="smini-empty">Loading…</div>`;
 
     try {
-      const data = await loadStatus(force);
+      const data = await loadStatus();
       if (!data || data.ok !== true) {
         throw new Error(String(data?.error || "Status fetch failed"));
       }
 
       const items = Array.isArray(data.items) ? data.items.slice() : [];
+      // Keep a stable order for list rendering.
       items.sort(sortNewestFirst);
 
       state.items = items;
       renderCounts(root, state.items);
       renderList(root, state.items, state);
     } catch (err) {
+      // If the widget is collapsed, fail quietly (counts stay as-is).
       if (anySelected(state)) {
         const wrap = root.querySelector("#sminiListWrap");
         const list = root.querySelector("#sminiList");
@@ -310,7 +310,7 @@
     const state = { items: [], cats: { down: false, reduced: false, complete: false }, __wired: false };
     wire(root, state);
     setActive(root, state);
-    refresh(root, state, false);
+    refresh(root, state);
   }
 
   window.PortalWidgets.StatusMini = { init };
