@@ -172,6 +172,23 @@
       border-color: rgba(255,255,255,0.20);
     }
 
+    .efp-input {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.35);
+      color: inherit;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .efp-input:focus {
+      outline: none;
+      border-color: rgba(255,255,255,0.32);
+    }
+
     .metric-dump {
       margin-top: 12px;
       padding: 12px;
@@ -249,111 +266,4 @@
         </div>
 
         <div class="ds-options">
-          <label class="ds-option">
-            <input type="radio" name="dataset" id="dsStable" value="stable" />
-            <div class="ds-label">
-              <div class="ds-name">STABLE</div>
-              <div class="ds-hint">Real dashboard data</div>
-            </div>
-          </label>
-
-          <label class="ds-option">
-            <input type="radio" name="dataset" id="dsBeta" value="beta" />
-            <div class="ds-label">
-              <div class="ds-name">BETA</div>
-              <div class="ds-hint">Testing / sandbox</div>
-            </div>
-          </label>
-        </div>
-
-        <div class="settings-row">
-          <button class="btn-lite" id="applyDataset" type="button">Apply dataset</button>
-          <button class="btn-lite" id="clearLocal" type="button">Clear local cache</button>
-        </div>
-
-        <p class="page-note" style="margin-top:10px;">
-          “Clear local cache” only wipes this device’s cached state. It does not delete Sheet data.
-        </p>
-      </div>
-
-      <div class="dataset-box" style="margin-top:14px;">
-        <div class="ds-title">eFactoryPro API Connection</div>
-        <div class="ds-desc">
-          Configure live OData sync for Backlog and Status Monitor.
-        </div>
-
-        <div class="settings-grid" style="margin-top:12px;">
-          <div>
-            <div class="pill-title" style="margin-bottom:6px;">Connection Mode</div>
-            <select id="efpMode" class="rt-input">
-              <option value="proxy">Apps Script Proxy (Recommended — avoids CORS)</option>
-              <option value="direct">Direct Browser Fetch</option>
-            </select>
-          </div>
-
-          <div>
-            <div class="pill-title" style="margin-bottom:6px;">OData Endpoint URL</div>
-            <input id="efpBaseUrl" class="rt-input" type="text" placeholder="https://work.efactorypro.com/tasks/odata/tasks" />
-          </div>
-
-          <div>
-            <div class="pill-title" style="margin-bottom:6px;">API Bearer Token (optional if stored in Apps Script)</div>
-            <input id="efpToken" class="rt-input" type="password" placeholder="Paste eFactoryPro token…" autocomplete="off" />
-          </div>
-
-          <div>
-            <div class="pill-title" style="margin-bottom:6px;">Optional OData $filter</div>
-            <input id="efpFilter" class="rt-input" type="text" placeholder="e.g. Site eq 'Longview'" />
-          </div>
-        </div>
-
-        <div class="settings-row">
-          <button class="btn-lite" id="saveEfpCfg" type="button">Save API Settings</button>
-          <button class="btn-lite" id="testEfpCfg" type="button">Test Connection</button>
-        </div>
-
-        <p class="page-note" id="efpStatusMsg" style="margin-top:10px;"></p>
-      </div>
-
-      <div class="dataset-box" style="margin-top:14px;">
-        <div class="ds-title">Appearance</div>
-        <div class="ds-desc">
-          Theme is stored locally per device. Your phone doesn’t get a vote on your desktop’s vibe.
-        </div>
-
-        <div class="settings-row" style="justify-content: space-between; align-items: center;">
-          <div style="min-width:0;">
-            <div class="ds-name" style="text-transform: uppercase; letter-spacing: 0.10em;">Dark Mode</div>
-            <div class="ds-hint">On = dark theme. Off = light theme.</div>
-          </div>
-
-          <label class="switch" style="flex:0 0 auto;">
-            <input type="checkbox" id="themeDark" />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <p class="page-note" style="margin-top:10px;">
-          Current theme: <span id="themeLabel">…</span>
-        </p>
-      </div>
-
-      <div class="dataset-box" style="margin-top:14px;">
-        <div class="ds-title">Display metrics</div>
-        <div class="ds-desc">
-          Use this to tune breakpoints without playing pixel roulette.
-        </div>
-
-        <div class="settings-row">
-          <button class="btn-lite" id="copyMetrics" type="button">Copy Metrics</button>
-        </div>
-
-        <pre class="metric-dump" id="displayMetrics">Loading…</pre>
-      </div>
-
-    </div>
-  </div>
-
-  <script src="js/nav.js?v=20260219_01"></script>
-</body>
-</html>
+          <label class="ds-option
