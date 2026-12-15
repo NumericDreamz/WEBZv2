@@ -33,11 +33,11 @@
 
   function escapeHtml(s) {
     return String(s)
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#039;");
+      .replaceAll("&", "&")
+      .replaceAll("<", "<")
+      .replaceAll(">", ">")
+      .replaceAll('"', """)
+      .replaceAll("'", "'");
   }
 
   function shortUrl(u) {
@@ -57,10 +57,6 @@
     };
   }
 
-  // =========================
-  // Theme toggle
-  // =========================
-
   const THEME_KEY = "ats_portal_theme_mode_v1";
 
   function getThemeMode() {
@@ -73,7 +69,6 @@
 
     try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
 
-    // If nav.js already exposed Theme, use it (it also updates theme-color).
     const api = window.PortalApp && window.PortalApp.Theme;
     if (api && typeof api.set === "function") {
       api.set(m);
@@ -97,10 +92,6 @@
       applyTheme(t.checked ? "dark" : "light");
     });
   }
-
-  // =========================
-  // Display metrics
-  // =========================
 
   function hasClipboard() {
     return !!(navigator.clipboard && navigator.clipboard.writeText);
@@ -212,7 +203,6 @@
   }
 
   async function clearDeviceCaches() {
-    // Cache Storage (service worker caches)
     try {
       if ("caches" in window) {
         const keys = await caches.keys();
@@ -220,13 +210,45 @@
       }
     } catch (_) {}
 
-    // Unregister service workers (so they don't resurrect old caches)
     try {
       if ("serviceWorker" in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
         await Promise.all(regs.map(r => r.unregister()));
       }
     } catch (_) {}
+  }
+
+  function initEfpSettings() {
+    const efp = window.PortalApp && window.PortalApp.EFP;
+    if (!efp || !$("efpBaseUrl")) return;
+
+    const cur = efp.getSettings();
+    $("efpMode").value = cur.mode || "proxy";
+    $("efpBaseUrl").value = cur.baseUrl || "";
+    $("efpToken").value = cur.token || "";
+    $("efpFilter").value = cur.siteFilter || "";
+
+    $("saveEfpCfg")?.addEventListener("click", () => {
+      efp.saveSettings({
+        mode: $("efpMode").value,
+        baseUrl: $("efpBaseUrl").value.trim(),
+        token: $("efpToken").value.trim(),
+        siteFilter: $("efpFilter").value.trim()
+      });
+      const msg = $("efpStatusMsg");
+      if (msg) msg.textContent = "Saved eFactoryPro settings for this device.";
+    });
+
+    $("testEfpCfg")?.addEventListener("click", async () => {
+      const msg = $("efpStatusMsg");
+      if (msg) msg.textContent = "Testing connection to eFactoryPro…";
+      try {
+        const rows = await efp.fetchRawOData({ force: true });
+        if (msg) msg.textContent = `Connected! Retrieved ${rows.length} task records.`;
+      } catch (err) {
+        if (msg) msg.textContent = `Connection failed: ${err?.message || err}`;
+      }
+    });
   }
 
   function init() {
@@ -245,7 +267,6 @@
     $("envDashboardId").textContent = cfg.dashboardId || "unknown";
     $("envUrl").textContent = shortUrl(cfg.webAppUrl || "");
 
-    // Preselect radios
     const stable = $("dsStable");
     const beta = $("dsBeta");
     if (cfg.datasetKey === "beta") beta.checked = true;
@@ -254,12 +275,12 @@
     applyEnvMarker(cfg.label);
 
     initThemeToggle();
+    initEfpSettings();
     initDisplayMetricsPanel();
 
     $("applyDataset").addEventListener("click", () => {
       const selected = beta.checked ? "beta" : "stable";
 
-      // Tiny safety catch: selecting STABLE while running a beta build can clobber real data.
       if (cfg.buildChannel === "beta" && selected === "stable") {
         const ok = confirm("You're running the BETA build. Pointing it at STABLE data can overwrite your real dashboard state. Continue?");
         if (!ok) return;
@@ -285,7 +306,6 @@
       try { localStorage.removeItem(keys.cache); } catch (_) {}
       try { localStorage.removeItem(keys.lastSync); } catch (_) {}
 
-      // Also clear legacy master if we're nuking stable and it exists (older builds)
       if (selected === "stable") {
         try { localStorage.removeItem("ats_portal_state_v1"); } catch (_) {}
         try { localStorage.removeItem("portal_state_cache_v1"); } catch (_) {}
@@ -293,7 +313,6 @@
 
       await clearDeviceCaches();
 
-      // Force a clean reload
       const url = new URL(location.href);
       url.searchParams.set("v", Date.now().toString());
       location.replace(url.toString());
