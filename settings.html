@@ -14,7 +14,7 @@
     .page-shell {
       max-width: 1100px;
       margin: 0 auto;
-      padding: 90px 18px 28px 18px;
+      padding: 90px 18px 28px 18px; /* top padding clears hamburger */
       box-sizing: border-box;
     }
 
@@ -172,23 +172,6 @@
       border-color: rgba(255,255,255,0.20);
     }
 
-    .efp-input {
-      width: 100%;
-      box-sizing: border-box;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(0,0,0,0.35);
-      color: inherit;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    }
-
-    .efp-input:focus {
-      outline: none;
-      border-color: rgba(255,255,255,0.32);
-    }
-
     .metric-dump {
       margin-top: 12px;
       padding: 12px;
@@ -207,11 +190,10 @@
     }
   </style>
 
-  <script src="js/config.js?v=20261215_01" defer></script>
-  <script src="js/persistence.js?v=20261215_01" defer></script>
-  <script src="js/storage.js?v=20261215_01" defer></script>
-  <script src="js/api.js?v=20261215_01" defer></script>
-  <script src="js/settingsPage.js?v=20261215_01" defer></script>
+  <script src="js/config.js?v=20260217_03" defer></script>
+  <script src="js/persistence.js?v=20260217_01" defer></script>
+  <script src="js/storage.js?v=20260217_01" defer></script>
+  <script src="js/settingsPage.js?v=2602180658" defer></script>
 </head>
 
 <body>
@@ -266,4 +248,72 @@
         </div>
 
         <div class="ds-options">
-          <label class="ds-option
+          <label class="ds-option">
+            <input type="radio" name="dataset" id="dsStable" value="stable" />
+            <div class="ds-label">
+              <div class="ds-name">STABLE</div>
+              <div class="ds-hint">Real dashboard data</div>
+            </div>
+          </label>
+
+          <label class="ds-option">
+            <input type="radio" name="dataset" id="dsBeta" value="beta" />
+            <div class="ds-label">
+              <div class="ds-name">BETA</div>
+              <div class="ds-hint">Testing / sandbox</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="settings-row">
+          <button class="btn-lite" id="applyDataset" type="button">Apply dataset</button>
+          <button class="btn-lite" id="clearLocal" type="button">Clear local cache</button>
+        </div>
+
+        <p class="page-note" style="margin-top:10px;">
+          “Clear local cache” only wipes this device’s cached state. It does not delete Sheet data.
+        </p>
+      </div>
+
+      <div class="dataset-box" style="margin-top:14px;">
+        <div class="ds-title">Appearance</div>
+        <div class="ds-desc">
+          Theme is stored locally per device. Your phone doesn’t get a vote on your desktop’s vibe.
+        </div>
+
+        <div class="settings-row" style="justify-content: space-between; align-items: center;">
+          <div style="min-width:0;">
+            <div class="ds-name" style="text-transform: uppercase; letter-spacing: 0.10em;">Dark Mode</div>
+            <div class="ds-hint">On = dark theme. Off = light theme.</div>
+          </div>
+
+          <label class="switch" style="flex:0 0 auto;">
+            <input type="checkbox" id="themeDark" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <p class="page-note" style="margin-top:10px;">
+          Current theme: <span id="themeLabel">…</span>
+        </p>
+      </div>
+
+      <div class="dataset-box" style="margin-top:14px;">
+        <div class="ds-title">Display metrics</div>
+        <div class="ds-desc">
+          Use this to tune breakpoints without playing pixel roulette.
+        </div>
+
+        <div class="settings-row">
+          <button class="btn-lite" id="copyMetrics" type="button">Copy Metrics</button>
+        </div>
+
+        <pre class="metric-dump" id="displayMetrics">Loading…</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/nav.js?v=20260219_01"></script>
+</body>
+</html>
