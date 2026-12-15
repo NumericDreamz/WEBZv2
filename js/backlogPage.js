@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  console.log("[BacklogPage] build 2026-12-15_01 (EFP) loaded");
+  console.log("[BacklogPage] build 2026-02-13_04 loaded");
 
   const DEFAULTS = { limit: 200, timeoutMs: 10000 };
   const STATUS_KEY = "backlog_status_map_v1";
@@ -34,11 +34,11 @@
 
   function esc(s) {
     return String(s ?? "")
-      .replaceAll("&", "&")
-      .replaceAll("<", "<")
-      .replaceAll(">", ">")
-      .replaceAll('"', """)
-      .replaceAll("'", "'");
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
   }
 
   function normalizeText(raw) {
@@ -213,11 +213,7 @@
     return html;
   }
 
-  async function loadBacklog(limit, force = false) {
-    if (window.PortalApp?.EFP?.getBacklog) {
-      return await window.PortalApp.EFP.getBacklog({ limit, force });
-    }
-
+  function loadBacklog(limit) {
     const cfg = getConfig();
     if (!cfg.webAppUrl || !cfg.token) {
       throw new Error("Backlog config missing (web app URL/token not found).");
@@ -445,11 +441,11 @@
     let lastItems = [];
     let lastColumns = null;
 
-    async function reload(force = false) {
+    async function reload() {
       host.innerHTML = `<div class="backlogMsg">Loading backlog…</div>`;
 
       try {
-        const res = await loadBacklog(DEFAULTS.limit, force);
+        const res = await loadBacklog(DEFAULTS.limit);
         if (!res || res.ok !== true) throw new Error(res && res.error ? res.error : "Bad backlog response");
 
         lastItems = Array.isArray(res.items) ? res.items : [];
@@ -468,7 +464,7 @@
 
     if (refreshBtn && !refreshBtn.dataset.bound) {
       refreshBtn.dataset.bound = "1";
-      refreshBtn.addEventListener("click", () => reload(true));
+      refreshBtn.addEventListener("click", reload);
     }
 
     if (!host.dataset.bound) {
@@ -557,6 +553,7 @@
       });
     }
 
+    // Modal events
     if (modal && !modal.dataset.bound) {
       modal.dataset.bound = "1";
 
@@ -593,6 +590,7 @@
 
           safeSave(NOTES_KEY, notesMap);
 
+          // update the visible row notes
           const row = host.querySelector(`.backlogRow[data-task-key="${CSS.escape(taskKey)}"]`);
           const body = row ? row.querySelector(".bl-notesBody") : null;
           if (body) body.innerHTML = renderNotesBody(taskKey, notesMap);
@@ -610,7 +608,7 @@
       });
     }
 
-    await reload(false);
+    await reload();
   }
 
   if (document.readyState === "loading") {

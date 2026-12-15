@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  console.log("[StatusPage] build 2026-12-15_01 (EFP) loaded");
+  console.log("[StatusPage] build 2026-02-19_02 loaded");
 
   const DEFAULTS = { timeoutMs: 10000 };
 
@@ -9,14 +9,15 @@
 
   function esc(s) {
     return String(s ?? "")
-      .replaceAll("&", "&")
-      .replaceAll("<", "<")
-      .replaceAll(">", ">")
-      .replaceAll('"', """)
-      .replaceAll("'", "'");
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
   }
 
   function cfg() {
+    // Prefer the newer env config if present.
     try {
       const env = window.PortalApp && window.PortalApp.Env;
       if (env && typeof env.getRemoteConfig === "function") {
@@ -90,6 +91,7 @@
     const subj = String(item?.subject || "").toLowerCase();
     if (subj.includes("work order is completed")) return true;
 
+    // If resolvedAt exists, it's complete.
     return !!String(item?.resolvedAt || "").trim();
   }
 
@@ -101,6 +103,7 @@
   }
 
   function prettyTime(ts) {
+    // “Last update” should be in local time.
     try {
       const d = new Date(ts);
       return d.toLocaleString("en-US", { timeZone: "America/Chicago" });
@@ -134,6 +137,7 @@
       if (!y || !m || !d || !h || !min) return "";
       return `${y}-${m}-${d} ${h}:${min}`;
     } catch (_) {
+      // Fallback: best effort local conversion.
       try {
         const d = new Date(ms);
         const y = String(d.getFullYear());
@@ -148,11 +152,7 @@
     }
   }
 
-  async function loadStatus(force = false) {
-    if (window.PortalApp?.EFP?.getStatusItems) {
-      return await window.PortalApp.EFP.getStatusItems({ force });
-    }
-
+  function loadStatus() {
     const c = cfg();
     if (!c.webAppUrl || !c.token) {
       return Promise.reject(new Error("Missing web app URL/token (check js/config.js load order)."));
@@ -179,6 +179,7 @@
   }
 
   function pickAssetLine(item) {
+    // First line on the cards: Asset ID, Asset Description, Sub-location
     const assetId = String(item?.assetId || "").trim();
     const eqId = String(item?.equipmentId || "").trim();
     const left = assetId ? assetId : (eqId ? `EQ ${eqId}` : "Unknown Asset");
@@ -247,6 +248,7 @@
 
     parts.push(field("Notes", item?.notes));
 
+    // If it's resolved, show it.
     if (String(item?.resolvedAt || "").trim()) {
       parts.push(field("Resolved At", item?.resolvedAt));
     }
@@ -266,6 +268,7 @@
 
     const items = Array.isArray(data.items) ? data.items.slice() : [];
 
+    // Sort: open first, newest first (escalatedAt > emailReceivedAt)
     items.sort((a, b) => {
       const aOpen = !isComplete(a) && (isDown(a?.operationalStatus) || isReduced(a?.operationalStatus));
       const bOpen = !isComplete(b) && (isDown(b?.operationalStatus) || isReduced(b?.operationalStatus));
@@ -315,7 +318,7 @@
           <div class="sm-rowTop">
             <div class="sm-rowMain">
               <div class="sm-asset" title="${esc(pickAssetLine(it))}">${esc(pickAssetLine(it))}</div>
-              <div class="sm-wo">WO: ${esc(woText || "—")}${stamp ? `  <span style="opacity:0.55; padding:0 6px;">•</span>  ${esc(stamp)}` : ""}</div>
+              <div class="sm-wo">WO: ${esc(woText || "—")}${stamp ? `  <span style=\"opacity:0.55; padding:0 6px;\">•</span>  ${esc(stamp)}` : ""}</div>
               <div class="sm-desc" title="${esc(problem)}">${esc(problem || "—")}</div>
             </div>
             <div class="sm-right">
@@ -330,12 +333,12 @@
     list.innerHTML = html;
   }
 
-  async function refresh(force = false) {
+  async function refresh() {
     const list = $("smList");
     if (list) list.textContent = "Loading status…";
 
     try {
-      const data = await loadStatus(force);
+      const data = await loadStatus();
       render(data);
     } catch (err) {
       render({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -345,8 +348,9 @@
   function wire() {
     const list = $("smList");
     const btn = $("smRefresh");
-    if (btn) btn.addEventListener("click", () => refresh(true));
+    if (btn) btn.addEventListener("click", refresh);
 
+    // Wire toggles (event delegation) once.
     if (list && !list.__smWired) {
       list.__smWired = true;
       list.addEventListener("click", (e) => {
@@ -368,6 +372,6 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     wire();
-    refresh(false);
+    refresh();
   });
 })();
