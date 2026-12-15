@@ -267,7 +267,10 @@
     }).join("");
   }
 
-  async function fetchBacklog(limit) {
+async function fetchBacklog(limit, force = false) {
+    if (window.PortalApp?.EFP?.getBacklog) {
+      return await window.PortalApp.EFP.getBacklog({ limit, force });
+    }
     const cfg = getConfig();
     if (!cfg.webAppUrl || !cfg.token) throw new Error("Backlog config missing.");
 
